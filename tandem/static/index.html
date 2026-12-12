@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tandem: real-time collaborative code editor</title>
+  <meta name="description" content="Write code together in real time. Conflict-free merging powered by a CRDT written from scratch." />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="landing">
+  <nav class="nav">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Tandem</a>
+    <div class="spacer"></div>
+    <a href="#demo">Live demo</a>
+    <a href="#how">How it works</a>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">Real-time · Offline-first · Conflict-free</p>
+    <h1>Write code together.<br /><span class="accent">Never resolve a conflict again.</span></h1>
+    <p class="lede">
+      Tandem is a multiplayer code editor. Every keystroke is a CRDT operation, so
+      edits from any number of people (even ones typing offline) merge automatically
+      into the same document.
+    </p>
+    <div class="cta">
+      <button id="new-room" class="btn btn-accent btn-lg">Start a room →</button>
+      <form id="join" class="join">
+        <input id="join-id" placeholder="or enter a room code" aria-label="Room code"
+               pattern="[A-Za-z0-9_\-]{1,64}" required />
+        <button class="btn btn-lg" type="submit">Join</button>
+      </form>
+    </div>
+  </header>
+
+  <section id="demo" class="demo">
+    <div class="section-head">
+      <h2>Watch two replicas converge</h2>
+      <p class="muted">
+        Alice and Bob start typing <em>at the same spot</em>, separated by a laggy network.
+        This demo runs the real CRDT from the editor, right in your browser. Cut the
+        network, let them drift apart, then reconnect.
+      </p>
+    </div>
+    <div class="demo-grid">
+      <div class="pane" data-who="alice">
+        <div class="pane-head"><span class="dot" style="--c:#ff6b6b"></span>Alice<span class="muted">· replica A</span></div>
+        <pre class="pane-body"></pre>
+      </div>
+      <div class="wire">
+        <div class="packets"></div>
+        <span class="wire-label"></span>
+      </div>
+      <div class="pane" data-who="bob">
+        <div class="pane-head"><span class="dot" style="--c:#4dabf7"></span>Bob<span class="muted">· replica B</span></div>
+        <pre class="pane-body"></pre>
+      </div>
+    </div>
+    <div class="demo-controls">
+      <label>Latency <input id="latency" type="range" min="0" max="2000" step="50" value="700" /> <output id="latency-out">700 ms</output></label>
+      <button id="partition" class="btn">✂ Cut the network</button>
+      <button id="restart" class="btn">↻ Restart</button>
+      <span id="converged" class="badge"></span>
+    </div>
+  </section>
+
+  <section class="features">
+    <article>
+      <h3>CRDT from scratch</h3>
+      <p>An RGA sequence CRDT, implemented twice (Python on the server, JavaScript in the browser) and tested for identical behaviour.</p>
+    </article>
+    <article>
+      <h3>Offline-first</h3>
+      <p>Lose your connection and keep typing. Your edits queue up and merge cleanly when you're back, with nothing lost and nothing to resolve.</p>
+    </article>
+    <article>
+      <h3>Live cursors</h3>
+      <p>See everyone's cursor and selection in their own color. Cursors are anchored to characters, not offsets, so they never jump.</p>
+    </article>
+    <article>
+      <h3>Time travel</h3>
+      <p>The server stores an append-only op log. Scrub back through every keystroke, with each character colored by its author.</p>
+    </article>
+  </section>
+
+  <section id="how" class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Every character gets a unique id</strong> <code>(lamport_clock, site)</code>, plus a pointer to the character it was typed after.</li>
+      <li><strong>Concurrent inserts at the same spot</strong> are ordered by id. Each replica applies the same deterministic rule, so all of them agree.</li>
+      <li><strong>Deletes leave tombstones</strong>, so operations that reference deleted text still land in the right place.</li>
+      <li><strong>The server is just a relay with a memory.</strong> It validates, persists and fans out ops, and catches reconnecting clients up from their last sequence number.</li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    Built with FastAPI, WebSockets, SQLite &amp; a hand-written CRDT · MIT licensed
+  </footer>
+
+  <script type="module" src="/static/js/landing.js"></script>
+</body>
+</html>

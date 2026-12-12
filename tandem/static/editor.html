@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tandem</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="editor-page">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Tandem home">
+      <span class="brand-mark" aria-hidden="true"></span>Tandem
+    </a>
+    <div class="room">
+      <span class="muted">room</span>
+      <code id="room-name"></code>
+      <button id="share" class="btn btn-accent">Copy invite link</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <label class="field">
+      <span class="sr-only">Language</span>
+      <select id="lang">
+        <option value="python">Python</option>
+        <option value="javascript">JavaScript</option>
+        <option value="clike">C / C++</option>
+        <option value="go">Go</option>
+        <option value="rust">Rust</option>
+        <option value="htmlmixed">HTML</option>
+        <option value="css">CSS</option>
+        <option value="markdown">Markdown</option>
+        <option value="text">Plain text</option>
+      </select>
+    </label>
+    <button id="history" class="btn" title="Replay the document's history">⟲ Time travel</button>
+    <a id="download" class="btn" download title="Download as text">⤓</a>
+
+    <div class="identity">
+      <input id="color" type="color" aria-label="Your cursor color" />
+      <input id="name" type="text" maxlength="32" aria-label="Your name" />
+    </div>
+    <div id="users" class="users" aria-label="People in this room"></div>
+  </header>
+
+  <main id="editor"></main>
+
+  <footer class="statusbar">
+    <span id="status" data-state="connecting"><i></i><span class="label">Connecting…</span></span>
+    <span id="unsynced" class="muted"></span>
+    <span id="user-count" class="muted"></span>
+    <span class="spacer"></span>
+    <span class="muted">CRDT: RGA · edits merge without conflicts, even offline</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/mode/simple.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/selection/active-line.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/go/go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/rust/rust.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/markdown/markdown.min.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

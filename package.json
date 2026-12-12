@@ -1,0 +1,6 @@
+{
+  "name": "tandem-frontend",
+  "private": true,
+  "type": "module",
+  "description": "No build step: the browser loads static/js as native ES modules. This file only tells Node (used by tests) to treat .js files as modules."
+}
