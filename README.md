@@ -12,6 +12,8 @@ No locks, no "someone else is editing", no merge conflicts.
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**[Try the live demo →](LIVE_URL)**  ·  open it in two windows and type in both
+
 <!-- Record a short GIF of two browser windows editing together and save it as docs/demo.gif -->
 <!-- ![Demo](docs/demo.gif) -->
 
@@ -47,6 +49,22 @@ Or with Docker:
 docker build -t tandem .
 docker run -p 8000:8000 -v tandem-data:/data tandem
 ```
+
+## Deploy
+
+The repo includes a [Render](https://render.com) Blueprint ([`render.yaml`](render.yaml)):
+
+1. Fork this repository.
+2. In Render: **New + → Blueprint**, then pick your fork. Render builds it and gives you a URL.
+3. Every push to `main` redeploys automatically.
+
+On the free plan the service sleeps when idle (the first visit takes about 30 s to wake it up)
+and has no persistent disk, so rooms reset on restart. Attach a disk and point `TANDEM_DB`
+at it to keep them. Any host that runs a Python process with WebSockets works the same way
+(Fly.io, Railway, a VPS with the Dockerfile).
+
+Public instances are protected by per-room limits (`MAX_ROOM_OPS`, `MAX_PEERS` in
+[`room.py`](tandem/room.py)) so one room can't exhaust a small server.
 
 ## Architecture
 

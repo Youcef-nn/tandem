@@ -169,3 +169,29 @@ def test_rooms_survive_restart(tmp_path):
         assert c.get("/api/rooms/keep/text").text == "durable"
         with c.websocket_connect("/ws/keep") as b:
             assert hello(b, "bob001")["lang"] == "go"
+
+
+def test_room_size_limit(client, monkeypatch):
+    from tandem import room as room_mod
+
+    monkeypatch.setattr(room_mod, "MAX_ROOM_OPS", 5)
+    alice = RGA("alice1")
+    with client.websocket_connect("/ws/small") as a:
+        hello(a, "alice1")
+        a.send_json({"t": "ops", "ops": alice.local_insert(0, "abc")})
+        recv(a, "ack")
+        a.send_json({"t": "ops", "ops": alice.local_insert(3, "def")})
+        msg = a.receive_json()
+        assert msg == {"t": "error", "message": "room has reached its size limit"}
+    assert client.get("/api/rooms/small/text").text == "abc"
+
+
+def test_room_peer_limit(client, monkeypatch):
+    from tandem import room as room_mod
+
+    monkeypatch.setattr(room_mod, "MAX_PEERS", 1)
+    with client.websocket_connect("/ws/tiny") as a:
+        hello(a, "alice1")
+        with client.websocket_connect("/ws/tiny") as b:
+            b.send_json({"t": "hello", "site": "bob001", "lastSeq": 0})
+            assert b.receive_json() == {"t": "error", "message": "room is full"}

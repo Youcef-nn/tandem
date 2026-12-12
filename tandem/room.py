@@ -42,6 +42,9 @@ LANGS = {"python", "javascript", "markdown", "htmlmixed", "css", "clike", "go", 
 MAX_BATCH = 50_000
 MAX_COUNTER = 2**53 - 1  # must stay a safe integer in JavaScript
 SEND_QUEUE_LIMIT = 2_000
+# Public-instance guard rails: keep one room from exhausting a small server.
+MAX_ROOM_OPS = 200_000
+MAX_PEERS = 25
 
 
 class ProtocolError(ValueError):
@@ -154,6 +157,9 @@ class Room:
     # -------------------------------------------------------------- lifecycle
     async def join(self, peer: Peer, last_seq: int, pending: list[Any]) -> None:
         async with self.lock:
+            if peer.site not in self.peers and len(self.peers) >= MAX_PEERS:
+                peer.writer = asyncio.create_task(peer.run_writer())  # to deliver the error
+                raise ProtocolError("room is full")
             stale = self.peers.pop(peer.site, None)
             if stale:  # same tab reconnected before we noticed the old socket died
                 stale.close()
@@ -215,6 +221,8 @@ class Room:
         if not isinstance(raw_ops, list) or len(raw_ops) > MAX_BATCH:
             raise ProtocolError("ops must be a list of reasonable size")
         ops = [validate_op(op, peer.site) for op in raw_ops]
+        if self.seq + len(ops) > MAX_ROOM_OPS:
+            raise ProtocolError("room has reached its size limit")
 
         applied: list[Op] = []
         for op in ops:
