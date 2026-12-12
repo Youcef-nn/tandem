@@ -12,7 +12,7 @@ No locks, no "someone else is editing", no merge conflicts.
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**[Try the live demo â†’](LIVE_URL)**  Â·  open it in two windows and type in both
+**[Try the live demo â†’](https://tandem-3p26.onrender.com)**  Â·  open it in two windows and type in both (free server: the first load may take ~50 s to wake up)
 
 <!-- Record a short GIF of two browser windows editing together and save it as docs/demo.gif -->
 <!-- ![Demo](docs/demo.gif) -->
